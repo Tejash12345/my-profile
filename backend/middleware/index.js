@@ -11,9 +11,14 @@ export const requireDB = asyncHandler(async (req, res, next) => {
 });
 
 // When ADMIN_TOKEN is set, every request that changes data must send it.
+// On the public Vercel site, changes stay locked until ADMIN_TOKEN is set.
 export const requireAdminForWrites = (req, res, next) => {
   const expected = process.env.ADMIN_TOKEN;
-  if (!expected || ['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+  if (!expected) {
+    if (!process.env.VERCEL) return next();
+    return res.status(503).json({ error: 'Editing is locked until ADMIN_TOKEN is set in Vercel' });
+  }
   const hash = value => crypto.createHash('sha256').update(value).digest();
   if (crypto.timingSafeEqual(hash(req.get('x-admin-token') || ''), hash(expected))) return next();
   res.status(401).json({ error: 'Admin token required' });
