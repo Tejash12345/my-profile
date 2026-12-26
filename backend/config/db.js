@@ -6,7 +6,14 @@ mongoose.set('bufferCommands', false);
 // Cached on globalThis so warm serverless invocations reuse one connection.
 const cache = (globalThis.__mongooseCache ??= { promise: null });
 
-export const isDbConfigured = () => Boolean(process.env.MONGO_URI);
+// The Vercel MongoDB Atlas integration names the variable MONGODB_URI.
+const mongoUri = () => process.env.MONGO_URI || process.env.MONGODB_URI;
+
+// One Atlas cluster can serve several apps, so a connection string without a database name
+// gets this app's own database instead of the shared default ('test').
+export const dbOptions = (uri) => (/^mongodb(\+srv)?:\/\/[^/]+\/[^?]+/.test(uri) ? {} : { dbName: 'my-profile' });
+
+export const isDbConfigured = () => Boolean(mongoUri());
 
 export async function connectDB() {
   if (mongoose.connection.readyState === 1) return;
@@ -17,7 +24,7 @@ export async function connectDB() {
     throw err;
   }
   cache.promise ??= mongoose
-    .connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 8000, maxPoolSize: 5 })
+    .connect(mongoUri(), { serverSelectionTimeoutMS: 8000, maxPoolSize: 5, ...dbOptions(mongoUri()) })
     .finally(() => {
       // Keep only live connections; a failed or dropped one is retried on the next request.
       cache.promise = null;
