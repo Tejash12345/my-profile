@@ -6,6 +6,8 @@ const projectSchema = new mongoose.Schema({
   technologies: [String],
   github: { type: String },
   demo: { type: String },
+  image: { type: String },
+  imageUrl: { type: String },
   images: [String],
   imageData: Buffer,
   imageType: String

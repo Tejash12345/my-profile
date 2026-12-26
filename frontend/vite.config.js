@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   server: {
-    // This is crucial for React Router to work on refresh
-    historyApiFallback: true,
+    // Same-origin /api in development, as on Vercel
+    proxy: { '/api': 'http://localhost:10000' },
   },
 });

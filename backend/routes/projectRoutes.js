@@ -1,43 +1,23 @@
 import express from 'express';
-import { getProjects, addProject, deleteProject, getProjectById, updateProject } from '../controllers/projectController.js';
-import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
-import Project from '../models/Project.js';
+import {
+  getProjects, addProject, deleteProject, getProjectById, updateProject, getProjectImage, setProjectImage
+} from '../controllers/projectController.js';
+import { saveUpload } from '../controllers/uploadController.js';
+import { asyncHandler, imageUpload, requireDB } from '../middleware/index.js';
 
 const router = express.Router();
 
-// Set up multer for local storage
-const uploadDir = path.resolve('uploads');
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir);
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname)
-});
-const upload = multer({ storage });
+router.use(requireDB);
 
 router.get('/', getProjects);
 router.post('/', addProject); // For admin use
+router.post('/image', imageUpload.single('image'), asyncHandler(saveUpload('project-image')));
 
-// New: Upload project image
-router.post('/image', upload.single('image'), (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
-  const fileUrl = `/uploads/${req.file.filename}`;
-  res.json({ url: fileUrl });
-});
+router.get('/:id', asyncHandler(getProjectById));
+router.patch('/:id', asyncHandler(updateProject));
+router.delete('/:id', asyncHandler(deleteProject));
 
-router.delete('/:id', deleteProject);
-router.get('/:id', getProjectById);
-router.patch('/:id', updateProject);
+router.get('/:id/image', asyncHandler(getProjectImage));
+router.post('/:id/image', imageUpload.single('image'), asyncHandler(setProjectImage));
 
-router.post('/:id/image', upload.single('image'), async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
-  const project = await Project.findById(req.params.id);
-  if (!project) return res.status(404).json({ error: 'Project not found' });
-  project.imageData = req.file.buffer;
-  project.imageType = req.file.mimetype;
-  await project.save();
-  res.json({ message: 'Image uploaded' });
-});
-
-export default router; 
+export default router;

@@ -1,4 +1,34 @@
-# Deploying to Render
+# MERN Portfolio
+
+React (Vite) frontend and Express/MongoDB API, deployed together as one Vercel project.
+
+## Deploy on Vercel
+
+Import the repository and keep the defaults; `vercel.json` holds all settings (root directory is the repository root).
+The frontend is served as static files and every `/api/*` request goes to the Express app through `api/index.js`.
+
+Environment variables (Project Settings > Environment Variables):
+
+| Name | Required | Purpose |
+| --- | --- | --- |
+| `MONGO_URI` | Yes | MongoDB connection string. Atlas must allow connections from Vercel (Network Access). |
+| `ADMIN_TOKEN` | Strongly recommended | Secret needed to upload or change content. Without it, anyone can change or delete data through the API. |
+
+Do not set `VITE_API_URL` on Vercel. Uploaded files (4 MB maximum) are stored in MongoDB.
+
+## Run locally
+
+```
+npm run install:all
+npm start                       # API on http://localhost:10000, reads backend/.env
+npm run dev --prefix frontend   # site on http://localhost:5173
+```
+
+Copy `backend/.env.example` to `backend/.env` first. Leave `VITE_API_URL` unset to use the built-in `/api` proxy.
+
+---
+
+# Deploying to Render (previous setup)
 
 This guide will help you deploy your full-stack MERN portfolio app (backend + frontend) to [Render](https://render.com/).
 

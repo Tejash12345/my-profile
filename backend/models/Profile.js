@@ -5,6 +5,7 @@ const profileSchema = new mongoose.Schema({
   bio: { type: String, required: true },
   photo: { type: String },
   email: { type: String },
+  phone: { type: String },
   linkedin: { type: String },
   github: { type: String }
 }, { timestamps: true });

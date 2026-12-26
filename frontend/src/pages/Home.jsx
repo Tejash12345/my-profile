@@ -1,72 +1,41 @@
-import { useEffect, useState, useRef } from 'react';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { api, assetUrl } from '../lib/api';
 
 function Home() {
   const [profile, setProfile] = useState(null);
-  const [resumeUrl, setResumeUrl] = useState('');
-  const [resumeMsg, setResumeMsg] = useState('');
   const [downloading, setDownloading] = useState(false);
   const [projects, setProjects] = useState([]);
-  const [uploadingId, setUploadingId] = useState(null);
-  const fileInputs = useRef({});
-  const navigate = useNavigate();
+  const [projectsStatus, setProjectsStatus] = useState('loading');
 
   useEffect(() => {
-    axios.get(import.meta.env.VITE_API_URL + '/profile')
-      .then(res => setProfile(res.data))
+    api.get('/profile')
+      .then(res => setProfile(res.data?.name ? res.data : null))
       .catch(() => setProfile(null));
-    // Fetch latest resume PDF
-    axios.get(import.meta.env.VITE_API_URL + '/profile/resume/pdf', { responseType: 'blob' })
+    api.get('/projects')
       .then(res => {
-        const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
-        setResumeUrl(url);
+        if (!Array.isArray(res.data)) throw new Error('Unexpected response');
+        setProjects(res.data);
+        setProjectsStatus('ready');
       })
-      .catch(() => setResumeUrl(''));
-    // Fetch projects for preview
-    axios.get(import.meta.env.VITE_API_URL + '/projects')
-      .then(res => setProjects(res.data))
-      .catch(() => setProjects([]));
+      .catch(() => setProjectsStatus('error'));
   }, []);
 
   const handleDownloadResumePDF = async () => {
     setDownloading(true);
     try {
-      const res = await axios.get(import.meta.env.VITE_API_URL + '/profile/resume/pdf', { responseType: 'blob' });
+      const res = await api.get('/profile/resume/pdf', { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
       const link = document.createElement('a');
       link.href = url;
       link.setAttribute('download', 'resume.pdf');
       document.body.appendChild(link);
       link.click();
-      link.parentNode.removeChild(link);
+      link.remove();
+      setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     } catch {
       alert('Failed to download resume PDF.');
     } finally {
       setDownloading(false);
-    }
-  };
-
-  // Add image upload handler for Home page
-  const handleImageChange = async (e, projectId) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    setUploadingId(projectId);
-    try {
-      const data = new FormData();
-      data.append('image', file);
-      const res = await axios.post(import.meta.env.VITE_API_URL + '/projects/image', data);
-      const imageUrl = res.data.url;
-      // Update project with new image
-      await axios.patch(`${import.meta.env.VITE_API_URL}/projects/${projectId}`, { image: imageUrl });
-      // Refresh projects
-      const updated = await axios.get(import.meta.env.VITE_API_URL + '/projects');
-      setProjects(updated.data);
-    } catch (err) {
-      alert('Failed to upload image.');
-    } finally {
-      setUploadingId(null);
-      if (fileInputs.current[projectId]) fileInputs.current[projectId].value = '';
     }
   };
 
@@ -75,7 +44,7 @@ function Home() {
       <section className="flex flex-col items-center justify-center py-16 px-4 text-center">
         {profile && profile.photo && (
           <img
-            src={import.meta.env.VITE_API_URL + profile.photo}
+            src={assetUrl(profile.photo)}
             alt="Profile"
             className="rounded-full w-32 h-32 mb-6 border-4 border-primary-500 shadow-lg"
           />
@@ -133,10 +102,15 @@ function Home() {
       </section>
       {/* All Projects Section */}
       <section className="max-w-5xl mx-auto py-10 px-4">
-        <h2 className="text-3xl font-bold mb-8 text-center text-white tracking-tight">Projects</h2>
+        <h2 className="text-3xl font-bold mb-8 text-center tracking-tight">Projects</h2>
+        {projectsStatus !== 'ready' && (
+          <p role="status" className="text-center text-gray-600 dark:text-gray-400">
+            {projectsStatus === 'loading' ? 'Loading projects...' : 'Projects could not be loaded. Please try again later.'}
+          </p>
+        )}
         <div className="grid gap-8 md:grid-cols-2">
           {projects.map(project => {
-            const displayImage = project.imageBase64 || project.imageUrl;
+            const displayImage = assetUrl(project.imageUrl);
             return (
               <div
                 key={project._id}
