@@ -1,3 +1,157 @@
 @tailwind base;
 @tailwind components;
-@tailwind utilities; 
+@tailwind utilities;
+
+/* Same width as Archivo, so text does not move when the web font arrives */
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial');
+  size-adjust: 99%;
+  ascent-override: 89%;
+  descent-override: 21%;
+}
+
+@layer base {
+  :root {
+    --paper: 247 248 250;
+    --surface: 255 255 255;
+    --ink: 17 24 39;
+    --muted: 75 85 99;
+    --line: 218 223 231;
+    --brand: 29 78 216;
+    --brand-soft: 230 238 254;
+    --danger: 185 28 28;
+    --good: 21 128 61;
+    color-scheme: light;
+  }
+
+  .dark {
+    --paper: 14 20 34;
+    --surface: 23 31 48;
+    --ink: 238 241 247;
+    --muted: 163 173 192;
+    --line: 43 54 77;
+    --brand: 132 173 255;
+    --brand-soft: 27 42 78;
+    --danger: 252 145 145;
+    --good: 110 220 150;
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  h1, h2 {
+    font-stretch: 112%;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--brand));
+    outline-offset: 2px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: 3rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-brand-solid text-white hover:bg-blue-700;
+  }
+
+  .btn-plain {
+    @apply border border-line bg-surface text-ink hover:border-brand hover:text-brand;
+  }
+
+  .icon-btn {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-brand-soft hover:text-brand;
+  }
+
+  .chip {
+    @apply inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-[0.9375rem] font-medium text-ink transition-colors enabled:hover:border-brand enabled:hover:text-brand disabled:opacity-45 lg:min-h-9;
+  }
+
+  .chip[aria-pressed='true'],
+  .chip[aria-expanded='true'] {
+    @apply border-brand bg-brand-soft text-brand;
+  }
+
+  .field {
+    @apply block min-h-11 w-full rounded-lg border border-muted/60 bg-surface px-3 py-2.5 text-base text-ink placeholder:text-muted focus:border-brand aria-[invalid=true]:border-danger;
+  }
+
+  .text-link {
+    @apply font-semibold text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(10 15 28 / 0.55);
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 11mm 14mm;
+  }
+
+  /* Always dark text on white paper */
+  :root, .dark {
+    --paper: 255 255 255;
+    --surface: 255 255 255;
+    --ink: 17 24 39;
+    --muted: 64 72 86;
+    --line: 200 205 214;
+    --brand: 29 78 216;
+    color-scheme: light;
+  }
+
+  html {
+    font-size: 12px;
+  }
+
+  /* Fits the resume on one page */
+  .resume * {
+    line-height: 1.35 !important;
+  }
+
+  .avoid-break {
+    break-inside: avoid;
+  }
+}

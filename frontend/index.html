@@ -2,12 +2,31 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tejesh Kumar Profile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Tejesh Kumar | Software Developer</title>
+    <meta name="description" content="Tejesh Kumar, software developer in Bengaluru, India. Angular and React front ends, REST APIs with Node.js and Express. See projects, skills and resume." />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="Tejesh Kumar | Software Developer" />
+    <meta property="og:description" content="Projects, skills, experience and resume." />
+    <meta name="theme-color" content="#f7f8fa" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Before the first paint, so a dark page never flashes white. The rest of the theme code is in src/lib/theme.js.
+      (function () {
+        var theme;
+        try { theme = localStorage.getItem('theme'); } catch (e) { /* storage blocked */ }
+        if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.querySelector('meta[name="theme-color"]').content = '#0e1422';
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..700&display=swap" media="print" onload="this.media='all'" />
   </head>
   <body>
     <div id="root"></div>
-    <!-- 👇 correct JSX entry -->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

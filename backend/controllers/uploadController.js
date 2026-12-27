@@ -64,6 +64,21 @@ export const serveLatest = (kind, pattern, bundledPattern, notFound) => async (r
   res.sendFile(path.join(bundledDir, latest));
 };
 
+// GET /profile/resume/info
+// Says whether a resume was uploaded, so the site can link to the current one instead of an old bundled copy.
+export const getResumeInfo = async (req, res) => {
+  let file = null;
+  if (isDbConfigured()) {
+    try {
+      await connectDB();
+      file = await Upload.findOne({ kind: 'resume', filename: /\.pdf$/i }).sort({ createdAt: -1 }).select('createdAt');
+    } catch (err) {
+      console.error('Resume info unavailable:', err.message);
+    }
+  }
+  res.json({ uploaded: Boolean(file), updatedAt: file?.createdAt || null });
+};
+
 // DELETE /profile/resume
 export const deleteLatestResume = async (req, res) => {
   const file = await Upload.findOneAndDelete({ kind: 'resume' }, { sort: { createdAt: -1 } });

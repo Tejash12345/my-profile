@@ -10,17 +10,30 @@ export const requireDB = asyncHandler(async (req, res, next) => {
   next();
 });
 
+const hasAdminToken = req => {
+  const hash = value => crypto.createHash('sha256').update(value).digest();
+  return crypto.timingSafeEqual(hash(req.get('x-admin-token') || ''), hash(process.env.ADMIN_TOKEN));
+};
+
+const lockedWithoutToken = res =>
+  res.status(503).json({ error: 'Editing is locked until ADMIN_TOKEN is set in Vercel' });
+
+// What visitors may send: a contact message, a question about the site, or a like
+const isVisitorPost = req => req.method === 'POST' && /^(\/api)?\/(contact|ask|likes)\/?$/.test(req.path);
+
 // When ADMIN_TOKEN is set, every request that changes data must send it.
 // On the public Vercel site, changes stay locked until ADMIN_TOKEN is set.
 export const requireAdminForWrites = (req, res, next) => {
-  const expected = process.env.ADMIN_TOKEN;
-  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
-  if (!expected) {
-    if (!process.env.VERCEL) return next();
-    return res.status(503).json({ error: 'Editing is locked until ADMIN_TOKEN is set in Vercel' });
-  }
-  const hash = value => crypto.createHash('sha256').update(value).digest();
-  if (crypto.timingSafeEqual(hash(req.get('x-admin-token') || ''), hash(expected))) return next();
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method) || isVisitorPost(req)) return next();
+  if (!process.env.ADMIN_TOKEN) return process.env.VERCEL ? lockedWithoutToken(res) : next();
+  if (hasAdminToken(req)) return next();
+  res.status(401).json({ error: 'Admin token required' });
+};
+
+// For private data, where reading needs the token too
+export const requireAdmin = (req, res, next) => {
+  if (!process.env.ADMIN_TOKEN) return lockedWithoutToken(res);
+  if (hasAdminToken(req)) return next();
   res.status(401).json({ error: 'Admin token required' });
 };
 

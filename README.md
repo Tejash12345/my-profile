@@ -12,9 +12,16 @@ Environment variables (Project Settings > Environment Variables):
 | Name | Required | Purpose |
 | --- | --- | --- |
 | `MONGO_URI` | Yes | MongoDB connection string. Atlas must allow connections from Vercel (Network Access). |
-| `ADMIN_TOKEN` | Strongly recommended | Secret needed to upload or change content. Without it, anyone can change or delete data through the API. |
+| `ADMIN_TOKEN` | Strongly recommended | Secret needed to upload or change content, and to read the messages from the contact form at `/admin`. Without it, editing is locked on Vercel and the contact form opens the visitor's email app instead of saving messages. |
+| `APPS_AI_URL` | No | Address of the function behind "Ask about my work" and the likes on projects. Both are hidden while this is empty. |
 
 Do not set `VITE_API_URL` on Vercel. Uploaded files (4 MB maximum) are stored in MongoDB.
+
+## Content
+
+- `shared/profile.js` and `shared/projects.js` hold the text of the site: bio, experience, skills, education and projects. The API answers questions from the same files.
+- Projects and a profile saved through the API replace them.
+- `/admin` (needs `ADMIN_TOKEN`) shows messages from the contact form and uploads a new resume PDF. No email is sent for new messages.
 
 ## Run locally
 

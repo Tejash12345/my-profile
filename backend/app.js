@@ -4,6 +4,9 @@ import cors from 'cors';
 import projectRoutes from './routes/projectRoutes.js';
 import profileRoutes from './routes/profileRoutes.js';
 import skillsRoutes from './routes/skillsRoutes.js';
+import contactRoutes from './routes/contactRoutes.js';
+import askRoutes from './routes/askRoutes.js';
+import likesRoutes from './routes/likesRoutes.js';
 import { bundledDir, getUpload } from './controllers/uploadController.js';
 import { asyncHandler, errorHandler, requireAdminForWrites, requireDB } from './middleware/index.js';
 
@@ -18,6 +21,9 @@ api.get('/health', (req, res) => res.json({ status: 'ok' }));
 api.use('/projects', projectRoutes);
 api.use('/profile', profileRoutes);
 api.use('/skills', requireDB, skillsRoutes);
+api.use('/contact', contactRoutes);
+api.use('/ask', askRoutes);
+api.use('/likes', likesRoutes);
 api.use('/uploads', express.static(bundledDir));
 api.get('/uploads/:filename', requireDB, asyncHandler(getUpload));
 
